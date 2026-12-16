@@ -1,0 +1,36 @@
+test_all_methods_and_no_overwrite (test_devices.NetworkTests.test_all_methods_and_no_overwrite) ... ok
+test_decline_no_output (test_devices.NetworkTests.test_decline_no_output) ... ok
+test_empty_and_exact_chunk (test_devices.NetworkTests.test_empty_and_exact_chunk) ... ok
+test_invalid_final_signature_no_output (test_devices.NetworkTests.test_invalid_final_signature_no_output) ... ok
+test_spent_invitation (test_devices.NetworkTests.test_spent_invitation) ... ok
+test_unsafe_paths_sizes_and_addresses (test_devices.NetworkTests.test_unsafe_paths_sizes_and_addresses) ... ok
+test_wrong_pin_wrong_secret_and_cancel (test_devices.NetworkTests.test_wrong_pin_wrong_secret_and_cancel) ... ok
+test_counter_does_not_repeat (test_devices.StreamTests.test_counter_does_not_repeat) ... ok
+test_signed_offer_binds_name (test_devices.StreamTests.test_signed_offer_binds_name) ... ok
+test_tampering_and_truncation (test_devices.StreamTests.test_tampering_and_truncation) ... ok
+test_associated_data (test_system.CryptoTests.test_associated_data) ... ok
+test_binary_empty_and_reverse_direction (test_system.CryptoTests.test_binary_empty_and_reverse_direction) ... ok
+test_chain_corruption_rehash_and_tail_loss (test_system.CryptoTests.test_chain_corruption_rehash_and_tail_loss) ... ok
+test_duplicate_or_invalid_registration (test_system.CryptoTests.test_duplicate_or_invalid_registration) ... ok
+test_educational_examples (test_system.CryptoTests.test_educational_examples) ... ok
+test_expired_and_future_certificate (test_system.CryptoTests.test_expired_and_future_certificate) ... ok
+test_fresh_keys_nonces_and_public_material (test_system.CryptoTests.test_fresh_keys_nonces_and_public_material) ... ok
+test_hash_mismatch (test_system.CryptoTests.test_hash_mismatch) ... ok
+test_oversize_and_self_transfer (test_system.CryptoTests.test_oversize_and_self_transfer) ... ok
+test_sample_and_all_four_combinations (test_system.CryptoTests.test_sample_and_all_four_combinations) ... ok
+test_signed_metadata_and_signature (test_system.CryptoTests.test_signed_metadata_and_signature) ... ok
+test_six_challenges_preserve_real_blocks (test_system.CryptoTests.test_six_challenges_preserve_real_blocks) ... ok
+test_untrusted_authority_same_name (test_system.CryptoTests.test_untrusted_authority_same_name) ... ok
+test_wrong_ecdh_private_key (test_system.CryptoTests.test_wrong_ecdh_private_key) ... ok
+test_wrong_key_and_tampered_ciphertext_both_ciphers (test_system.CryptoTests.test_wrong_key_and_tampered_ciphertext_both_ciphers) ... ok
+test_wrong_recipient_or_swapped_certificate (test_system.CryptoTests.test_wrong_recipient_or_swapped_certificate) ... ok
+test_wrong_rsa_private_key (test_system.CryptoTests.test_wrong_rsa_private_key) ... ok
+test_every_rendered_post_form_includes_token (test_system.WebTests.test_every_rendered_post_form_includes_token) ... ok
+test_registration_and_lab (test_system.WebTests.test_registration_and_lab) ... ok
+test_request_guards (test_system.WebTests.test_request_guards) ... ok
+test_upload_receiver_download_and_replacement (test_system.WebTests.test_upload_receiver_download_and_replacement) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 15.719s
+
+OK

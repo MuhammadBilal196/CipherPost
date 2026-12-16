@@ -1,0 +1,58 @@
+<div class="title"><div><h1>Send between devices</h1>
+<p>Open CipherPost on both computers and connect them to the same private network.</p></div>
+<a class="history" href="/audit?mode=devices">{{icon('audit')}} Device history</a></div>
+<div id="devices" data-token="{{token}}">
+<noscript>Enable JavaScript for direct transfers.</noscript>
+<div id="problem" role="alert" class="error" hidden></div>
+<div id="setup" class="grid transfer">
+<section>
+<div class="heading"><span class="step">{{icon('send')}}</span><h2>Send a file</h2><span class="tag">Sender</span></div>
+<form id="send-file">
+<label>Your device name<input name="name" value="Sender" maxlength="32" required></label>
+<label>Receiver’s invitation<input name="invite" required placeholder="Paste the full CP1 invitation" maxlength="150" autocomplete="off" spellcheck="false"></label>
+<label>File to share<span class="upload">{{icon('upload')}}<input type="file" required name="file"></span></label>
+<p class="hint">Up to 16 GiB per transfer</p>
+<div class="options">{{select('File encryption','cipher',ciphers,'AES-256-GCM')}}{{select('Key delivery','method',methods,'ECDH + HKDF')}}</div>
+<button>{{icon('lock')}}Request transfer</button>
+</form>
+</section>
+<section class="receive-card">
+<div class="heading"><span class="step">{{icon('inbox')}}</span><h2>Receive a file</h2><span class="tag">Receiver</span></div>
+<form id="listen">
+<label>Your device name<input name="name" value="Receiver" maxlength="32" required></label>
+<label>Local IPv4 address<input name="ip" list="addresses" value="{{addresses[0]}}" required maxlength="15"></label>
+<datalist id="addresses">{% for ip in addresses %}<option value="{{ip}}">{% endfor %}</datalist>
+{% if addresses[0]=='127.0.0.1' %}<p class="hint">Loopback works on this computer only. Enter your Wi-Fi or Ethernet IPv4 address for a second computer.</p>{% endif %}
+<div class="guide">
+<h3>Start here on the receiving device</h3>
+<p>Share the one-use invitation privately. Compare the code on both screens before accepting.</p>
+<p>Verified files appear in <strong>your home folder under CipherPost / Inbox</strong>.</p>
+</div>
+<button>{{icon('inbox')}}Create invitation</button>
+</form>
+</section>
+</div>
+<section id="session" hidden>
+<div class="heading"><span class="step">{{icon('checks')}}</span><h2 id="title"></h2><span class="tag" id="side"></span></div>
+<p id="explain" aria-live="polite"></p>
+<div id="invitation" hidden>
+<label>Private invitation<input id="invite" readonly spellcheck="false" autocomplete="off"></label>
+<button id="copy">Copy invitation</button><p class="hint" id="expiry"></p>
+</div>
+<div id="offer" hidden>
+<h3 id="filename"></h3><p id="route"></p>
+<div id="compare" class="hashes" hidden><div class="caps">Compare on both computers</div><code id="code"></code></div>
+<progress max="1" id="bar" value="0"></progress><p id="progress"></p>
+<div id="verified" class="hashes" hidden>
+<b class="match">{{icon("check")}} Received and verified</b>
+<div class="caps">SHA-256</div><code id="hash"></code>
+<p id="location"></p></div>
+</div>
+<div class="actions">
+<button id="cancel" class="secondary">Cancel</button>
+<button id="accept" hidden>{{icon('check')}}Codes match, accept file</button>
+<button id="reset" hidden>New transfer</button>
+</div>
+</section>
+</div>
+<script defer src="/static/devices.js"></script>

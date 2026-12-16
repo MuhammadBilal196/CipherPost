@@ -1,0 +1,9 @@
+Campus weather station
+Observation 07 - north courtyard
+
+Air temperature: 22.4 C
+Humidity: 54%
+Wind: 8 km/h from the west
+
+Please compare these readings with the library roof sensor.
+This synthetic record is for the cryptography lab only.

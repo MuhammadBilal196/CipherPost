@@ -1,0 +1,81 @@
+CipherPost    |    End-to-end lab demonstration
+Python 3.14.3    cryptography 50.0.2    Flask 3.1.3
+Registered Alice and Bob with Ed25519, RSA-3072 and P-256 certificates.
+Sample field-notes.txt 239 bytes
+Original SHA-256 8fe1fe94dc8f776f8c51ca650ab433a18f6de8d5f813e8808064408eba6f4725
+
+Alice -> Bob    AES-256-GCM   /   RSA-OAEP
+Recipient certificate valid. Nonce 9320c9097092d41f6b0acc0f
+Ciphertext with tag 255 bytes
+Key material RSA-wrapped key
+Sender certificate valid. Ed25519 signature verified.
+Received SHA-256 8fe1fe94dc8f776f8c51ca650ab433a18f6de8d5f813e8808064408eba6f4725
+MATCH   Authenticated decryption and byte comparison passed.
+VALID   2 blocks. Head e677f515623eb13fd7cd552273f3ab2ec16fb629c68084645ce678c85b803414
+  BLOCKED    Wrong file key            InvalidTag
+  BLOCKED    Edited ciphertext         InvalidTag
+  BLOCKED    Invalid signature         InvalidSignature
+  BLOCKED    Substituted certificate   Certificate identity mismatch.
+  BLOCKED    Altered plaintext         Integrity mismatch. File withheld.
+  BLOCKED    Edited first block        Block 2 has a broken link.
+
+Alice -> Bob    AES-256-GCM   /   ECDH + HKDF
+Recipient certificate valid. Nonce 0775d986a3828e588e52c496
+Ciphertext with tag 255 bytes
+Key material ephemeral P-256 point and HKDF salt
+Sender certificate valid. Ed25519 signature verified.
+Received SHA-256 8fe1fe94dc8f776f8c51ca650ab433a18f6de8d5f813e8808064408eba6f4725
+MATCH   Authenticated decryption and byte comparison passed.
+VALID   4 blocks. Head c0f9fdd5eeddbf1fcf2c6581841291c2c685d5387159b37b90b90cb0cae1d76c
+  BLOCKED    Wrong file key            InvalidTag
+  BLOCKED    Edited ciphertext         InvalidTag
+  BLOCKED    Invalid signature         InvalidSignature
+  BLOCKED    Substituted certificate   Certificate identity mismatch.
+  BLOCKED    Altered plaintext         Integrity mismatch. File withheld.
+  BLOCKED    Edited first block        Block 2 has a broken link.
+
+Alice -> Bob    ChaCha20-Poly1305   /   RSA-OAEP
+Recipient certificate valid. Nonce b340bbb837c381c3136c352f
+Ciphertext with tag 255 bytes
+Key material RSA-wrapped key
+Sender certificate valid. Ed25519 signature verified.
+Received SHA-256 8fe1fe94dc8f776f8c51ca650ab433a18f6de8d5f813e8808064408eba6f4725
+MATCH   Authenticated decryption and byte comparison passed.
+VALID   6 blocks. Head 10d9eeb2e3ab91de05a66dc990573afba5f3b4a7460662d6b638b6beae204d5a
+  BLOCKED    Wrong file key            InvalidTag
+  BLOCKED    Edited ciphertext         InvalidTag
+  BLOCKED    Invalid signature         InvalidSignature
+  BLOCKED    Substituted certificate   Certificate identity mismatch.
+  BLOCKED    Altered plaintext         Integrity mismatch. File withheld.
+  BLOCKED    Edited first block        Block 2 has a broken link.
+
+Alice -> Bob    ChaCha20-Poly1305   /   ECDH + HKDF
+Recipient certificate valid. Nonce b671e54a7c8f285dd13795aa
+Ciphertext with tag 255 bytes
+Key material ephemeral P-256 point and HKDF salt
+Sender certificate valid. Ed25519 signature verified.
+Received SHA-256 8fe1fe94dc8f776f8c51ca650ab433a18f6de8d5f813e8808064408eba6f4725
+MATCH   Authenticated decryption and byte comparison passed.
+VALID   8 blocks. Head 3d12912842d88a474106b7465c46dbcbaf90dacdaccc5d4a58a9e715a39027e4
+  BLOCKED    Wrong file key            InvalidTag
+  BLOCKED    Edited ciphertext         InvalidTag
+  BLOCKED    Invalid signature         InvalidSignature
+  BLOCKED    Substituted certificate   Certificate identity mismatch.
+  BLOCKED    Altered plaintext         Integrity mismatch. File withheld.
+  BLOCKED    Edited first block        Block 2 has a broken link.
+
+After tests: 8 unaltered blocks verified.
+
+Caesar shift 3     Meet at Gate B, 9 AM. -> Phhw dw Jdwh E, 9 DP. -> Meet at Gate B, 9 AM.
+Greatest common divisor    gcd(17, 3120) = 1 
+    Coprime numbers make an inverse possible. RSA uses this condition when choosing exponents.
+Modular inverse    17 × 2753 mod 3120 = 1 
+    Multiplying by the inverse undoes multiplication by 17 modulo 3120.
+Modular power    5⁶ mod 23 = 8 
+    Repeated squaring computes powers with small intermediate residues.
+Prime field    7 × 9 mod 23 = 17 
+    In F₂₃ every nonzero element has an inverse. P-256 uses a much larger prime field for curve coordinates.
+Toy ElGamal    p = 23, g = 5, x = 7, y = 17, k = 3 
+    m = 10 → (10, 2) → 10. Compute a = gᵏ and b = m·yᵏ. Recover m by dividing b by aˣ modulo p.
+
+PASS   4 file round trips and 24 expected rejections.

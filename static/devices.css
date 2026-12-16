@@ -1,0 +1,30 @@
+[hidden] {display:none !important}
+#problem {margin:0 0 15px}
+.history,.options,.actions {display:flex;gap:12px;align-items:center}
+.options label,.actions button {flex:1}
+.options label {margin-top:14px}
+#devices input:not([type=file]) {display:block;font-size:15px}
+#devices .guide {padding:16px;background:#f2f6ff;border-radius:12px;margin-top:20px}
+.guide h3 {font-size:16px}
+.guide p {font-size:14px;margin-top:8px}
+.guide strong,#location {overflow-wrap:anywhere}
+.receive-card,.receive-card form {display:flex;flex-direction:column}
+.receive-card form {flex:1}
+.receive-card label:first-child,#send-file label:first-child {margin-top:0}
+.receive-card button {margin-top:auto}
+.receive-card .guide {margin-bottom:20px}
+#session {max-width:720px;margin:auto;padding:30px}
+#offer,#compare,#verified,#location,#session .hint {margin-top:16px}
+#code {font-size:25px;letter-spacing:2px}
+#devices #invite {font:14px Consolas,monospace}
+#session progress {display:block;width:100%;height:14px;accent-color:var(--blue);margin:20px 0 5px}
+#session .secondary {background:white;color:#384967;border:1px solid #d5dced;box-shadow:none}
+#session .secondary:hover {background:#f4f6fc}
+#session .match {margin-top:0}
+#session #location {font-size:14px}
+#verified .match {text-align:left}
+.title .history {gap:6px}
+.mode {display:inline-flex;background:white;padding:4px;border-radius:12px;border:1px solid var(--line)}
+@media(max-width:1020px){.bar .local {display:none}}
+@media(max-width:850px){.bar .local {display:flex}.mode{width:auto}}
+@media(max-width:550px){header nav a {font-size:11px}#session {padding:18px}.actions,.options {display:block}#code{letter-spacing:0;font-size:20px}.history{font-size:14px}}

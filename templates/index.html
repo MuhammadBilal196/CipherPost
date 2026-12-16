@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CipherPost — File sharing lab</title>
+<link rel="stylesheet" href="{{url_for('static', filename='style.css')}}">
+<link rel="icon" href="{{url_for('static', filename='mark.svg')}}">
+<link rel="stylesheet" href="/static/devices.css">
+</head>
+{% macro csrf() %}<input type="hidden" name="token" value="{{token}}">{% endmacro %}
+{% macro select(label,key,values,selected) %}
+<label>{{label}}<span class="select"><select name="{{key}}">{% for v in values %}<option {% if v == selected %}selected{% endif %}>{{v}}</option>{% endfor %}</select>{{icon('chevron')}}</span></label>
+{% endmacro %}
+{% macro icon(name) %}
+{% set paths = {
+'devices':'M2 4h14v11H2zM5 19h7m-3-4v4m5-10h8v12h-8z',
+'transfer':'M3 7h18l-5-5M21 17H3l5 5',
+'audit':'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2',
+'checks':'M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8.5 11.5l2.5 2.5 4.5-5',
+'lab':'M8 3h8 M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
+'register':'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12.5 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M19 7v6m-3-3h6',
+'send':'M21 3 2 10l8 4 4 8zM10 14 21 3',
+'inbox':'M3 14l4-10h10l4 10v6H3zM3 14h5l1.5 3h5l1.5-3h5',
+'lock':'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',
+'download':'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+'arrow':'M4 12h16m-6-6 6 6-6 6',
+'chevron':'M6 9l6 6 6-6',
+'check':'M5 12l5 5L20 7',
+'file':'M5 2h9l5 5v15H5z M14 2v6h5M9 12h6m-6 4h4',
+'upload':'M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5'
+} %}
+<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{paths[name]}}"/></svg>
+{% endmacro %}
+<body>
+<header><div class="wrap bar">
+<div class="brand"><img src="/static/mark.svg" width="34" height="34" alt="">CipherPost</div>
+<nav>{% for tab,link,label in [('devices','/devices','Devices'),('transfer','/','File demo'),('audit','/audit','Audit trail'),('checks','/checks','Security tests'),('lab','/lab','Learning lab')] %}
+<a href="{{link}}" {% if view == tab %}aria-current="page"{% endif %}>{{icon(tab)}}{{label}}</a>{% endfor %}</nav>
+<span class="local">{{'Local network' if view == 'devices' else 'Local session'}}</span></div></header>
+<main class="wrap">
+{% if error %}<p role="alert" class="error">Operation rejected · {{error}}</p>{% endif %}
+{% if notice %}<p class="success">{{notice}}</p>{% endif %}
+{% if view == 'devices' %}
+{% include 'devices.html' %}
+{% elif view == 'transfer' %}
+<div class="title"><div><h1>Secure file transfer</h1><p>Choose a file, then switch roles to verify the delivery.</p></div>
+<details class="register"><summary>{{icon('register')}}Register user</summary>
+<form method="post" action="/register">{{csrf()}}<label>New demo identity<input name="name" required maxlength="20" placeholder="e.g. Sara"></label><button>Create keys</button></form></details></div>
+<div class="grid transfer">
+<section><div class="heading"><span class="step">{{icon('send')}}</span><h2>Sender</h2><span class="tag">Encrypt & sign</span></div>
+<form method="post" action="/send" enctype="multipart/form-data">{{csrf()}}
+<div class="pair">{{select('From','sender',names,h.sender or 'Alice')}}{{select('To','receiver',names,h.receiver or 'Bob')}}</div>
+<label>File to share<span class="upload">{{icon('upload')}}<input type="file" name="file" aria-describedby="file-hint"></span></label>
+<p id="file-hint" class="hint">Leave empty for <b>field-notes.txt</b> · Max 8 MiB</p>
+{{select('Authenticated cipher','cipher',ciphers,h.cipher)}}
+{{select('Key delivery','method',methods,h.method)}}
+<button>{{icon('lock')}}Encrypt & send</button>
+<p class="hint center">Sending replaces the current transfer.</p></form></section>
+<section class="receiver">
+<div class="heading"><span class="step">{{icon('inbox')}}</span><h2>Receiver</h2>
+{% if packet %}<span class="tag {{'good' if actual}}">{{'Verified' if actual else 'Encrypted'}}</span>{% else %}<span class="tag pending">Pending</span>{% endif %}</div>
+{% if not packet %}<div class="empty">
+<img src="/static/envelope.svg" alt="" width="222" height="148">
+<h3>Waiting for a file</h3><p>The encrypted delivery and its verification results will appear here.</p></div>
+{% else %}
+<div class="filename">{{icon('file')}}{{h.filename}}</div>
+<p>{{h.sender}} → {{h.receiver}} &nbsp; / &nbsp; {{h.size}} bytes &nbsp; / &nbsp; {{h.cipher}}</p>
+<div class="lines">
+<div>Recipient certificate <b>Valid · {{h.receiver}}</b></div>
+<div>{{h.method}} <b>{{'384-byte wrapped key' if h.method=='RSA-OAEP' else 'P-256 · SHA-256'}}</b></div>
+{% if actual %}
+<div>Sender X.509 certificate <b>Valid · {{h.sender}}</b></div>
+<div>Ed25519 signature <b>Verified</b></div>
+<div>Authenticated decryption <b>Passed</b></div>
+{% else %}
+<div>Encrypted file with tag <b>{{packet.ciphertext|length}} bytes</b></div>
+<div>Ed25519 signature <b>Signed · {{h.sender}}</b></div>
+{% endif %}
+</div>
+<div class="hashes"><div class="caps">Original SHA-256</div><code>{{h.sha256}}</code>
+{% if actual %}<div class="caps">Decrypted SHA-256</div><code>{{actual}}</code>
+<b class="match">{{icon('check')}}Integrity match</b>{% else %}
+<div class="caps">Fresh nonce · 96 bits</div><code>{{h.nonce}}</code>{% endif %}</div>
+{% if actual %}
+<form action="/download/{{h.id}}" method="post">{{csrf()}}<button>{{icon('download')}}Download verified file</button></form>
+{% else %}
+<form action="/receive/{{h.id}}" method="post">{{csrf()}}
+{{select('Receive as','recipient',names,h.receiver)}}<button>{{icon('checks')}}Verify & decrypt</button></form>
+{% endif %}
+{% endif %}
+</section></div>
+{% if packet %}<details class="proof"><summary>{{icon('checks')}}Certificate & packet details{{icon('chevron')}}</summary>
+<p>Issuer &nbsp; CipherPost Lab CA &nbsp; / &nbsp; Sender &nbsp; {{h.sender}} &nbsp; / &nbsp; Valid until {{packet.certificate.not_valid_after_utc.strftime('%d %b %Y, %H:%M UTC')}}</p>
+{% for name,value in [('Trusted root SHA-256',root),('Sender certificate SHA-256',h.signer),('Recipient certificate SHA-256',h.recipient),('Transfer ID',h.id),('Nonce',h.nonce),('Ciphertext preview · first 32 bytes',packet.ciphertext[:32].hex()),('Ed25519 signature',packet.signature.hex()),('Ephemeral point',h.ephemeral),('HKDF salt',h.salt),('RSA-OAEP wrapped key',h.wrapped)] %}{% if value %}<div class="caps">{{name}}</div><code>{{value}}</code>{% endif %}{% endfor %}</details>{% endif %}
+{% elif view == 'audit' %}
+<div class="title"><div><h1>Audit trail</h1><p>Each block links to the SHA-256 hash of the previous record.</p></div>
+<a class="button" href="{{'/audit?mode=devices' if direct else '/audit'}}">{{icon('audit')}}Validate chain</a></div>
+<nav class="mode"><a href="/audit?mode=devices" {% if direct %}aria-current="page"{% endif %}>Devices</a><a href="/audit" {% if not direct %}aria-current="page"{% endif %}>File demo</a></nav>
+<div class="success">✓ &nbsp; Chain valid &nbsp; / &nbsp; {{records|length}} blocks checked &nbsp; / &nbsp; All stored hashes and links agree</div>
+{% for r in records|reverse %}
+<section class="block"><div class="heading"><span class="step">#{{r.index}}</span><h2>{{r.event}}</h2><p>{{r.sender}} → {{r.receiver}} &nbsp; / &nbsp; {{r.filename}}</p><span class="tag">{{r.utc[:19]|replace('T',' ')}} UTC</span></div>
+<p>{{r.cipher}} &nbsp; / &nbsp; {{r.method}} &nbsp; / &nbsp; {{r.size}} bytes</p>
+{% for label,value in [('File SHA-256', r.sha256),('Previous hash',r.previous),('Block hash',r.hash)] %}
+<div class="row"><span>{{label}}</span><code>{{value}}</code></div>{% endfor %}</section>
+{% else %}<section>Send a file to create the first block.</section>{% endfor %}
+{% elif view == 'checks' %}
+<div class="title"><div><h1>Security tests</h1><p>Run controlled changes on copies. The original transfer and ledger stay intact.</p></div>
+{% if packet %}<form method="post">{{csrf()}}<input type="hidden" name="id" value="{{h.id}}"><button>Run six tests{{icon('arrow')}}</button></form>{% endif %}</div>
+{% if packet %}<section><div class="heading"><h2>{{h.filename}}</h2><p>{{h.cipher}} &nbsp; / &nbsp; {{h.method}}</p>
+{% if results %}<span class="tag good">{{results|selectattr('1')|list|length}} of 6 rejected</span>{% endif %}</div>
+{% if results %}
+{% for label,ok,reason in results %}<div class="test"><strong>{{label}}</strong><span>{{reason}}</span><span class="tag {{'good' if ok else 'error'}}">{% if ok %}{{icon('check')}}{% endif %}{{'Blocked' if ok else 'Failed'}}</span></div>{% endfor %}
+{% else %}<p>First the original packet must pass verification. Then each test isolates one failure.</p>{% endif %}
+</section>
+<section class="note"><h3>Why check the recipient’s identity?</h3><p>A substituted public key could direct a file key to the wrong person. The certificate test presents {{h.sender}}’s genuine key as {{h.receiver}}’s. The trusted issuer alone cannot prove a name matches the intended recipient.</p></section>
+{% else %}<section>Send a file in <a href="/">File demo</a> before running tests.</section>{% endif %}
+{% else %}
+<div class="title"><div><h1>Learning lab</h1><p>These small examples are for study only. They never protect files.</p></div></div>
+<div class="grid lab"><section><h2>Caesar cipher</h2>
+<form method="post">{{csrf()}}<label>Original text<input required maxlength="120" name="plain" value="{{plain}}"></label>
+<label>Shift<input type="number" name="shift" min="0" max="25" value="{{shift}}" required></label>
+<button>Run examples{{icon('arrow')}}</button></form>
+<div class="hashes"><div class="caps">Encrypted</div><code>{{encrypted}}</code>
+<div class="caps">Decrypted</div><code>{{recovered}}</code></div>
+<p>Shift letters forward to encrypt and backward to decrypt. The alphabet wraps modulo 26. Case, spaces and punctuation are preserved.</p></section>
+<section><h2>Cryptographic mathematics</h2>
+{% for label,result,note in examples %}<div class="math"><strong>{{label}}</strong> <code>{{result}}</code><p>{{note}}</p></div>{% endfor %}</section></div>
+{% endif %}
+<footer>Information Security &amp; Cryptography &nbsp; / &nbsp; BSCS 7 <span>Session keys stay in memory</span></footer>
+</main></body></html>
